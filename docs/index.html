@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>바뀐 법 월간 확인</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1322);--ink:light-dark(#141821,#eef0f5);--soft:light-dark(#555c6d,#a9b0c2);--line:light-dark(#d9d3c8,#2f3959);--acc:light-dark(#b93a22,#ff9a84)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:860px;margin:0 auto;padding:36px 16px 60px}h1{font-size:34px;line-height:1.2;margin:0}h2{margin:36px 0 6px}
+article{padding:14px 0;border-bottom:1px solid var(--line)}a{color:var(--acc)}.s{color:var(--soft)}p{margin:6px 0}
+</style></head><body><main><h1>바뀐 법 월간 확인</h1><p class="s" id="st">불러오는 중입니다.</p>
+<h2>새로 확인된 개정</h2><div id="ch"></div><h2>확인하는 법령</h2><div id="all"></div>
+<p class="s">매월 1일 자동으로 확인합니다. 자료는 국가법령정보센터 자료를 옮긴 <a href="https://github.com/legalize-kr/legalize-kr">비공식 공개 저장소</a>에서 가져오므로 늦거나 빠질 수 있습니다. 이름을 누르면 공식 본문이 열립니다. 헌법재판소법은 이 자료의 정보가 오래되어 제외했습니다.</p></main>
+<script>
+const link=(k,t)=>{const a=document.createElement('a');a.href='https://www.law.go.kr/법령/'+encodeURIComponent(k);a.textContent=t;return a};
+const row=(k,x,extra)=>{const e=document.createElement('article'),b=document.createElement('b'),p=document.createElement('p');b.append(link(k,x.title));p.className='s';p.textContent=`시행 ${x.effective}, 공포 ${x.promulgated} 제${x.no}호${extra||''}`;e.append(b,p);return e};
+fetch('laws.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  st.textContent=`마지막 확인: ${d.checked}`+(d.failed.length?`. 이번에 읽지 못한 법령: ${d.failed.join(', ')}`:'');
+  ch.replaceChildren(...(d.changes.length?d.changes.map(x=>row(x.law,x,`, ${x.found} 확인`)):[Object.assign(document.createElement('p'),{textContent:'첫 확인 뒤 새로 바뀐 법령은 아직 없습니다.'})]));
+  all.replaceChildren(...Object.entries(d.laws).sort((a,b)=>a[1].effective<b[1].effective?1:-1).map(([k,x])=>row(k,x)));
+}).catch(()=>{st.textContent='자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'});
+</script></body></html>
